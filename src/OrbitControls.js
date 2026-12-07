@@ -191,11 +191,12 @@ var OrbitControls = function ( object, domElement ) {
 			if (scope.currentDistance >= 0)
 			{
 				var newRad = scope.currentDistance;
-				if (spherical.radius != newRad)
-				{
-					spherical.radius = scope.currentDistance;
+				// spherical.radius is recomputed from the camera offset on every
+				// update, so it differs from the set distance by rounding alone;
+				// compared exactly, ordinary turns were marked as zooms.
+				if (Math.abs(spherical.radius - newRad) > 1e-6)
 					zoomChanged = true;
-				}
+				spherical.radius = newRad;
 			}
 			else // simulate very close zoom by changing fov
 			{
@@ -255,10 +256,11 @@ var OrbitControls = function ( object, domElement ) {
 				lastPosition.distanceToSquared( scope.object.position ) > EPS ||
 				8 * ( 1 - lastQuaternion.dot( scope.object.quaternion ) ) > EPS ) {
 
-                if (zoomChanged)
+				// 'change' for every update that moved anything, plus 'zoom' when
+				// the zoom changed: a 'change' listener must see every view turn.
+				if (zoomChanged)
 					scope.dispatchEvent( zoomEvent );
-				else
-					scope.dispatchEvent( changeEvent );
+				scope.dispatchEvent( changeEvent );
 
 				lastPosition.copy( scope.object.position );
 				lastQuaternion.copy( scope.object.quaternion );
