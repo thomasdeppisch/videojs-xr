@@ -299,8 +299,10 @@ class Xr extends Plugin {
         }
 
         // remove the cardboard button
-        if (this.player.controlBar.getChild('CardboardButton')) {
-            this.player.controlBar.removeChild('CardboardButton');
+        const cardboardButton = this.player.controlBar.getChild('CardboardButton');
+        if (cardboardButton) {
+            this.player.controlBar.removeChild(cardboardButton);
+            cardboardButton.dispose();
         }
 
         // reset the video element style so that it will be displayed
