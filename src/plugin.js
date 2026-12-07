@@ -58,7 +58,12 @@ class Xr extends Plugin {
 
         var self = this;
         var sessionInit = { optionalFeatures: ['local-floor'] };
-        navigator.xr.requestSession('immersive-vr', sessionInit).then(function (session) {
+        navigator.xr.requestSession('immersive-vr', sessionInit).catch(function (err) {
+            console.warn('videojs-xr: immersive-vr session refused', err);
+            self.resetCardboardButton_();
+            return null;
+        }).then(function (session) {
+            if (!session) return;
             self.renderer.xr.setSession(session);
             session.addEventListener('end', self.onXRSessionEnd_);
             self.xrActive = true;
@@ -74,10 +79,16 @@ class Xr extends Plugin {
     }
 
     handleVrDisplayDeactivate_() {
-        this.currentSession.end();
+        if (this.currentSession) this.currentSession.end();
+    }
+
+    resetCardboardButton_() {
+        const btn = this.player.controlBar.getChild('CardboardButton');
+        if (btn) btn.active_ = false;
     }
 
     onXRSessionEnd_() {
+        this.resetCardboardButton_();
         if (this.animationFrameId_) {
             this.currentSession.cancelAnimationFrame(this.animationFrameId_);
             this.animationFrameId_ = 0;
@@ -288,7 +299,7 @@ class Xr extends Plugin {
         }
 
         // remove the cardboard button
-        if (this.player.getChild('CardboardButton')) {
+        if (this.player.controlBar.getChild('CardboardButton')) {
             this.player.controlBar.removeChild('CardboardButton');
         }
 
