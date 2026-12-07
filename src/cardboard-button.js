@@ -6,6 +6,7 @@ const Button = videojs.getComponent('Button');
 class CardboardButton extends Button {
   constructor(player, options) {
     super(player, options);
+    this.controlText('Enter or leave VR');
 
     // this.handleVrDisplayActivate_ = videojs.bind(this, this.handleVrDisplayActivate_);
     // this.handleVrDisplayDeactivate_ = videojs.bind(this, this.handleVrDisplayDeactivate_);
