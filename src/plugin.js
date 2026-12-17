@@ -141,6 +141,17 @@ class Xr extends Plugin {
     }
 
     init() {
+        // A MediaSource re-attach fires loadedmetadata again on the same video
+        // element: dash.js does it to recover from a decode error
+        // (MEDIA_ERR_DECODE). Nothing built here depends on the source, so keep
+        // the camera, controls, renderer and scene. Rebuilding them leaves
+        // listeners added to the old controls (HOAST360's, which turn its sound
+        // field with the view) on objects that no longer move, and turns the
+        // view back to the front. reset() still forces a rebuild.
+        if (this.initialized_ && this.videoTexture && this.videoTexture.image === this.getVideoEl_()) {
+            return;
+        }
+
         this.reset();
 
         this.xrSupported = false;
